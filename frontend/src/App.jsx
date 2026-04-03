@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import './App.css';
 
 import {
@@ -6,18 +6,17 @@ import {
     CreateListOfElements,
     ShuffleValues,
     Sort
-} from "../wailsjs/go/main/App"
+} from "../wailsjs/go/main/App";
 
+import { SetupProvider } from "./states/SetupContext";
+import Settings from "./components/settings/settings";
 
 function App() {
-    const [algorithm, setAlgorithm] = useState('');
-    const [length, setLength] = useState(10);
     const [list, setList] = useState([]);
     const [state, setState] = useState();
 
-    function updateAlgorithm(e) {
-        let {value} = e.target
-        setAlgorithm(value)
+    function handleSetupSubmit(data) {
+        console.log('data del form:', data);
     }
 
     async function debugState() {
@@ -26,12 +25,7 @@ function App() {
         console.log(backendState.List)
     }
 
-    function updateLength(e) {
-        let {value} = e.target
-        setLength(parseInt(value, 10))
-    }
-
-    async function sort() {
+    async function sort(algorithm) {
         if (!algorithm) {
             console.warn('No algorithm selected')
             return
@@ -51,37 +45,20 @@ function App() {
         await ShuffleValues()
     }
 
-    async function createList () {
+    async function createList(length) {
         await CreateListOfElements(length)
     }
 
     return (
         <div id="App">
-            <div className="settings">
-                <div className="field">
-                    <label htmlFor="">Quantity</label>
-                    <input type="number" name="" id="" about='Quantity of elements to visualize' onChange={updateLength} min={1} max={250} value={length}/>
-                </div>
-                <div className="field">
-                    <label htmlFor="">Algorithm</label>
-                    <select name="Algorithm Selector" id="algorithm" onChange={updateAlgorithm} value={algorithm}>
-                        <option value="radixSort">Radix Sort</option>
-                        <option value="bubbleSort">Bubble Sort</option>
-                    </select>
-                </div>
-                <div className="field">
-                    <button type="button" onClick={createList}>Create List</button>
-                </div>
-                <div className="field">
-                    <input type="button" value="Sort" onClick={sort} />
-                </div>
-                <div className="field">
-                    <input type="button" value="Shuffle" onClick={shuffleValues} />
-                </div>
-                <div className="field">
-                    <button type="button" onClick={debugState}>Debug</button>
-                </div>
-            </div>
+            <SetupProvider onSubmit={handleSetupSubmit}>
+                <Settings
+                    onCreateList={createList}
+                    onSort={sort}
+                    onShuffle={shuffleValues}
+                    onDebug={debugState}
+                />
+            </SetupProvider>
         </div>
     )
 }
